@@ -21,6 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 // use to get the current file path
 define("EMS_PLUGIN_PATH", plugin_dir_path(__FILE__));
 
+// use to get the current file URL
+define("EMS_PLUGIN_URL", plugin_dir_url(__FILE__));
+
 // Calling action hook to add menu.
 add_action( "admin_menu", "cp_add_admin_menu" );
 

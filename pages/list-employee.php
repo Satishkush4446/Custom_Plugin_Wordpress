@@ -7,10 +7,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="<?php echo EMS_PLUGIN_URL?>css/bootstrap.min.css">
 
     <!-- jQuery DataTables CSS -->
-    <link rel="stylesheet" href="https://cdn.datatables.net/v/dt/dt-3.1.8/datatables.min.css">
+    <link rel="stylesheet" href="<?php echo EMS_PLUGIN_URL?>js/datatables.min.css">
 </head>
 <body>
     <div class="container">
@@ -54,13 +54,13 @@
     </div>
 
     <!-- jQuery -->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="<?php echo EMS_PLUGIN_URL?>js/jquery.min.js"></script>
 
     <!-- Bootstrap JavaScript -->
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="<?php echo EMS_PLUGIN_URL?>js/bootstrap.min.js"></script>
 
     <!-- jQuery DataTables JavaScript -->
-    <script src="https://cdn.datatables.net/v/dt/dt-3.1.8/datatables.min.js"></script>
+    <script src="<?php echo EMS_PLUGIN_URL?>js/datatables.min.js"></script>
 
     <script>
         $(function () {
