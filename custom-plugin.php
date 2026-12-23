@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Employee Management System
  * Plugin URI: https://example.com/custom-plugin
- * Description: A sample WordPress plugin created for learning purposes.
+ * Description: This is a CRUD Employee Management System.
  * Version: 1.0.0
  * Requires at least: 6.3.2
  * Requires PHP: 7.4
@@ -17,6 +17,9 @@
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
+
+// use to get the current file path
+define("EMS_PLUGIN_PATH", plugin_dir_path(__FILE__));
 
 // Calling action hook to add menu.
 add_action( "admin_menu", "cp_add_admin_menu" );
@@ -47,7 +50,7 @@ function cp_add_admin_menu() {
         "Add Employee",
         "Add Employee",
         "manage_options",
-        "ems-add-employee",
+        "employee-system",
         "ems_crud_system"
     );
 
@@ -63,10 +66,14 @@ function cp_add_admin_menu() {
 
 // Menu handle callback.
 function ems_crud_system() {
-    echo "<h2>Welcome to Add Employee</h2>";
+    //concatination to link page
+    include_once(EMS_PLUGIN_PATH."pages/add-employee.php");
 }
 
 // SubMenu callback function.
 function ems_list_employee() {
-    echo "<h2>Welcome to List Employee System</h2>";
+
+    include_once(EMS_PLUGIN_PATH."pages/list-employee.php");
 }
+
+
