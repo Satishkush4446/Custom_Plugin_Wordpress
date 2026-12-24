@@ -29,6 +29,7 @@ custom-plugin/
 - Initialized the repository with `README.md` and `custom-plugin.php`.
 - Added the WordPress plugin header and direct-access guard (`if ( ! defined( 'ABSPATH' ) ) exit;`).
 - Registered the top-level admin menu (`add_menu_page`) hooked to `admin_menu` with a basic callback.
+- **Hint**: Always keep `if ( ! defined( 'ABSPATH' ) ) exit;` at the top of plugin PHP files so they cannot be executed directly via URL outside WordPress.
 
 ### 2. `90f8de9` — Add Plugin Sub-Menus To Admin EMS *(2026-12-22)*
 - Updated plugin metadata to **Employee Management System**.
@@ -36,29 +37,35 @@ custom-plugin/
   - **Add Employee** (`employee-system`)
   - **List Employee** (`list-employee`)
 - Added separate callback functions (`ems_crud_system` and `ems_list_employee`).
+- **Hint**: Passing the parent menu slug (`employee-system`) as the first submenu's `$menu_slug` replaces the duplicate top-level submenu label with **Add Employee** cleanly.
 
 ### 3. `b17f0f7` — Menus and Sub-Menus Layouts *(2026-12-23)*
 - Defined `EMS_PLUGIN_PATH` (`plugin_dir_path(__FILE__)`) in `custom-plugin.php` and updated callbacks to `include_once` external layout templates.
 - Created `pages/add-employee.php` and `pages/list-employee.php` to separate page HTML/UI from the main plugin file.
+- **Hint**: Use `plugin_dir_path(__FILE__)` (`EMS_PLUGIN_PATH`) for PHP `include`/`require` calls and `plugin_dir_url(__FILE__)` (`EMS_PLUGIN_URL`) for browser URLs (CSS, JS, images)—never mix up filesystem paths and URLs.
 
 ### 4. `a9713bf` — WordPress CRUD Plugin Development | Settings of Layout (Add, List) add-employee.php and list-employee.php *(2026-12-23)*
 - Built out the Bootstrap panel/form layout in `pages/add-employee.php` with fields for `name`, `email`, `phoneNo`, `gender` (`male`, `female`, `other`), and `designation`.
 - Built out the Bootstrap panel/table layout in `pages/list-employee.php` (`#tbl-employee`) with columns `#ID`, `#Name`, `#Email`, `#Gender`, `#Designation`, and `#Action` (`Edit`, `Delete`, `View` buttons) plus sample row markup.
+- **Hint**: Admin page templates are rendered inside WordPress's admin wrapper (`wp-admin`), so you can omit `<!DOCTYPE html>`, `<head>`, and `<body>` tags in `pages/*.php` and use `<div class="wrap">` to avoid CSS/layout conflicts with WordPress core.
 
 ### 5. `3d87647` — WordPress CRUD Plugin Development | Add CSS/JS /Images to Layouts *(2026-12-23)*
 - Defined `EMS_PLUGIN_URL` (`plugin_dir_url(__FILE__)`) in `custom-plugin.php` for referencing local plugin assets.
 - Added local `css/`, `js/`, and `images/` assets (`bootstrap.min.css`, `datatables.min.css`, `jquery.min.js`, `bootstrap.min.js`, `datatables.min.js`, `palaceholder.jpg`).
 - Linked local Bootstrap, jQuery, and DataTables assets in `pages/add-employee.php` and `pages/list-employee.php`, and initialized `new DataTable('#tbl-employee')`.
+- **Hint**: `plugin_dir_url(__FILE__)` already includes a trailing `/`, so write `EMS_PLUGIN_URL . 'css/bootstrap.min.css'` (no leading slash), and prefer `admin_enqueue_scripts` with `wp_enqueue_style()` / `wp_enqueue_script()` so WordPress manages jQuery and asset loading order.
 
 ### 6. `df625fc` — Document commit history and next steps in README *(2026-12-23)*
 - Added project structure, descriptive commit history, and next-step roadmap to `README.md`.
+- **Hint**: Keeping `README.md` updated alongside each commit makes it easy to track schema changes, hooks, and pending CRUD tasks.
 
 ### 7. `b6e58d3` — (#12) WordPress CRUD Plugin Development  | Plugin Activate - Create Table *(2026-12-24)*
 - Registered a plugin activation hook (`register_activation_hook(__FILE__, "ems_create_table")`) in `custom-plugin.php`.
 - Implemented `ems_create_table()` using `$wpdb->prefix` and `dbDelta()` (via `wp-admin/includes/upgrade.php`) to create the `{$table_prefix}ems_form_data` table with columns `id`, `name`, `email`, `phoneNo`, `gender` (`enum('male','female','other')`), and `designation`.
 - Cleaned up an HTML comment in `pages/add-employee.php`.
+- **Hint**: `dbDelta()` is strict about SQL formatting—always include two spaces after `PRIMARY KEY` (e.g. `PRIMARY KEY  (id)`) and put each column on its own line so future schema updates work smoothly. Also note `register_activation_hook` only runs when the plugin is activated (deactivate and re-activate if you edit the table SQL).
 
-### 8. `(#13) WordPress CRUD Plugin Development  | Plugin Deactivate - Drop Table` *(2026-12-24)*
+### 8. `b6b5e28` — (#13) WordPress CRUD Plugin Development  | Plugin Deactivate - Drop Table *(2026-12-24)*
 - Registered a plugin deactivation hook (`register_deactivation_hook(__FILE__, "ems_drop_table")`) in `custom-plugin.php`.
 - Implemented `ems_drop_table()` to run `DROP TABLE IF EXISTS {$table_prefix}ems_form_data` via `$wpdb->query($sql)`.
 - **Hint**: Dropping tables on `register_deactivation_hook` is convenient for local development/testing, but in production it is safer to move `DROP TABLE` to `register_uninstall_hook` or `uninstall.php` so deactivating the plugin temporarily does not delete employee records.
