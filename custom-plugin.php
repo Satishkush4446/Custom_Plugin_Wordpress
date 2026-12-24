@@ -106,3 +106,16 @@ function ems_create_table(){
 
 }
 
+//plugin deactivation
+register_deactivation_hook(__FILE__, "ems_drop_table");
+
+function ems_drop_table(){
+
+    global $wpdb;
+    $table_prefix = $wpdb->prefix;
+
+    $sql = " DROP TABLE IF EXISTS {$table_prefix}ems_form_data"; //WP_ems_form_data
+
+    $wpdb->query($sql);
+
+}
