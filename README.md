@@ -50,12 +50,20 @@ custom-plugin/
 - Added local `css/`, `js/`, and `images/` assets (`bootstrap.min.css`, `datatables.min.css`, `jquery.min.js`, `bootstrap.min.js`, `datatables.min.js`, `palaceholder.jpg`).
 - Linked local Bootstrap, jQuery, and DataTables assets in `pages/add-employee.php` and `pages/list-employee.php`, and initialized `new DataTable('#tbl-employee')`.
 
+### 6. `df625fc` — Document commit history and next steps in README *(2026-12-23)*
+- Added project structure, descriptive commit history, and next-step roadmap to `README.md`.
+
+### 7. `(#12) WordPress CRUD Plugin Development  | Plugin Activate - Create Table` *(2026-12-24)*
+- Registered a plugin activation hook (`register_activation_hook(__FILE__, "ems_create_table")`) in `custom-plugin.php`.
+- Implemented `ems_create_table()` using `$wpdb->prefix` and `dbDelta()` (via `wp-admin/includes/upgrade.php`) to create the `{$table_prefix}ems_form_data` table with columns `id`, `name`, `email`, `phoneNo`, `gender` (`enum('male','female','other')`), and `designation`.
+- Cleaned up an HTML comment in `pages/add-employee.php`.
+
 ---
 
 ## What's Next
 
-- **Database table setup**: Use `register_activation_hook` and `dbDelta()` to create the employees table in WordPress on plugin activation.
-- **Create (Add Employee)**: Update `pages/add-employee.php` form `action`/`method="post"`, add WordPress nonce verification (`wp_nonce_field` / `check_admin_referer`), sanitize inputs, and insert records via `$wpdb->insert()`.
-- **Read (List Employees)**: Query records from the database in `pages/list-employee.php` to populate `#tbl-employee` dynamically instead of the static sample row.
+- **Create (Add Employee)**: Update `pages/add-employee.php` form `action`/`method="post"`, add WordPress nonce verification (`wp_nonce_field` / `check_admin_referer`), sanitize inputs, and insert records via `$wpdb->insert()` into `{$wpdb->prefix}ems_form_data`.
+- **Read (List Employees)**: Query records from `{$wpdb->prefix}ems_form_data` in `pages/list-employee.php` to populate `#tbl-employee` dynamically instead of the static sample row.
 - **Update & Delete (Edit / View / Delete)**: Wire the `Edit`, `Delete`, and `View` action buttons to handle viewing, updating (`$wpdb->update()`), and deleting (`$wpdb->delete()`) employee records.
+- **Deactivation / Uninstall hook**: Optionally add `register_deactivation_hook` or `uninstall.php` to manage table cleanup if needed.
 - **Asset cleanup**: Point `datatables.min.css` in `pages/list-employee.php` to `css/datatables.min.css` (currently referencing `js/datatables.min.css`), and consider loading CSS/JS via `admin_enqueue_scripts` (`wp_enqueue_style` / `wp_enqueue_script`).

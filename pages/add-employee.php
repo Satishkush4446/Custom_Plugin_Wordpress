@@ -21,7 +21,7 @@
             <div class="col-sm-8">
 
                 <h2>Add Employee</h2>
-                // just for knowledge
+                <!-- /* just for knowledge*/ -->
                 <!-- <img src="<?php echo EMS_PLUGIN_URL?>/images/palaceholder.jpg" alt="placeholder" width="150px" height="150px" style="border-radius: 50%; object-fit: cover;"> -->
 
                 <div class="panel panel-primary">
