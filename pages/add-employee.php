@@ -1,21 +1,4 @@
 
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <title>Add Employee</title>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <!-- Bootstrap CSS -->
-    <link rel="stylesheet"
-        href="<?php echo EMS_PLUGIN_URL?>css/bootstrap.min.css">
-
-    
-</head>
-
-<body>
-
     <div class="container">
         <div class="row">
             <div class="col-sm-8">
@@ -97,12 +80,3 @@
         </div>
     </div>
 
-    <!-- jQuery -->
-    <script src="<?php echo EMS_PLUGIN_URL?>js/jquery.min.js"></script>
-
-    <!-- Bootstrap JavaScript -->
-    <script src="<?php echo EMS_PLUGIN_URL?>js/bootstrap.min.js"></script>
-
-</body>
-
-</html>

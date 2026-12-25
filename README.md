@@ -16,7 +16,8 @@ custom-plugin/
 ├── js/
 │   ├── jquery.min.js
 │   ├── bootstrap.min.js
-│   └── datatables.min.js
+│   ├── datatables.min.js
+│   └── custom.js
 └── images/
     └── palaceholder.jpg
 ```
@@ -70,6 +71,16 @@ custom-plugin/
 - Implemented `ems_drop_table()` to run `DROP TABLE IF EXISTS {$table_prefix}ems_form_data` via `$wpdb->query($sql)`.
 - **Hint**: Dropping tables on `register_deactivation_hook` is convenient for local development/testing, but in production it is safer to move `DROP TABLE` to `register_uninstall_hook` or `uninstall.php` so deactivating the plugin temporarily does not delete employee records.
 
+### 9. `89dffa3` — Add hints for all commits in README *(2026-12-24)*
+- Added practical **Hint** notes to every previous commit entry in `README.md`.
+
+### 10. `(#14) WordPress CRUD Plugin Development  | Add CSS / JS by Action Hook` *(2026-12-25)*
+- Registered `ems_add_plugin_assets()` on the `admin_enqueue_scripts` action hook in `custom-plugin.php`.
+- Enqueued plugin styles (`ems-bootstrap-css`, `ems-datatables-css`) with `wp_enqueue_style()` and scripts (`ems-bootstrap-js`, `ems-datatable-js`, `ems-custom-js`) with `wp_enqueue_script()` using `array("jquery")` as a dependency.
+- Created `js/custom.js` to initialize `new DataTable("#tbl-employee")`.
+- Removed duplicate `<!DOCTYPE html>`, `<head>`, `<body>`, `<link>`, and `<script>` tags from `pages/add-employee.php` and `pages/list-employee.php` so they render cleanly inside WordPress Admin.
+- **Hint**: WordPress loads jQuery in `noConflict` mode under `jQuery` (capital `Q`), so use `jQuery(function () { ... })` instead of `jquery(...)` in `js/custom.js`. Also, consider checking `$hook_suffix` inside `ems_add_plugin_assets($hook_suffix)` so Bootstrap/DataTables only load on your plugin's admin pages and don't affect other WordPress admin screens.
+
 ---
 
 ## What's Next
@@ -77,4 +88,4 @@ custom-plugin/
 - **Create (Add Employee)**: Update `pages/add-employee.php` form `action`/`method="post"`, add WordPress nonce verification (`wp_nonce_field` / `check_admin_referer`), sanitize inputs, and insert records via `$wpdb->insert()` into `{$wpdb->prefix}ems_form_data`.
 - **Read (List Employees)**: Query records from `{$wpdb->prefix}ems_form_data` in `pages/list-employee.php` to populate `#tbl-employee` dynamically instead of the static sample row.
 - **Update & Delete (Edit / View / Delete)**: Wire the `Edit`, `Delete`, and `View` action buttons to handle viewing, updating (`$wpdb->update()`), and deleting (`$wpdb->delete()`) employee records.
-- **Asset cleanup**: Point `datatables.min.css` in `pages/list-employee.php` to `css/datatables.min.css` (currently referencing `js/datatables.min.css`), and consider loading CSS/JS via `admin_enqueue_scripts` (`wp_enqueue_style` / `wp_enqueue_script`).
+- **Fix `js/custom.js` jQuery casing & page scoping**: Change `jquery(...)` to `jQuery(...)` in `js/custom.js` and scope `admin_enqueue_scripts` to EMS admin pages.

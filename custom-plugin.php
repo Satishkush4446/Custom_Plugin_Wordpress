@@ -119,3 +119,26 @@ function ems_drop_table(){
     $wpdb->query($sql);
 
 }
+
+// Add CSS/JS to plugin
+add_action("admin_enqueue_scripts", "ems_add_plugin_assets");
+
+function ems_add_plugin_assets() {
+
+    // Style (CSS)
+    // Syntax:
+    // wp_enqueue_style( string $handle, string $src = '', string[] $deps = array(), string|bool|null $ver = false, string $media = 'all' )
+
+    wp_enqueue_style("ems-bootstrap-css", EMS_PLUGIN_URL . "css/bootstrap.min.css", array(), "1.0.0", "all");
+    wp_enqueue_style("ems-datatables-css", EMS_PLUGIN_URL . "css/datatables.min.css", array(), "1.0.0", "all");
+
+
+    // js (javascript plugin files)
+    // syntax 
+    // wp_enqueue_script( string $handle, string $src = '', string[] $deps = array(), string|bool|null $ver = false, array|bool $args = array() )
+
+    wp_enqueue_script("ems-bootstrap-js", EMS_PLUGIN_URL."js/bootstrap.min.js", array("jquery"), "1.0.0");
+    wp_enqueue_script("ems-datatable-js", EMS_PLUGIN_URL."js/datatables.min.js", array("jquery"), "1.0.0");
+    wp_enqueue_script("ems-custom-js", EMS_PLUGIN_URL."js/custom.js", array("jquery"), "1.0.0");
+
+}
