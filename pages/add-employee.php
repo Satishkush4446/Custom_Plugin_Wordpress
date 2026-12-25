@@ -15,12 +15,12 @@
 
                     <div class="panel-body">
 
-                        <form action="/action_page.php">
+                        <form action="javascript:void(0)" method="post" id=ems-frm-add-employee>
 
                             <div class="form-group">
                                 <label for="name">Name:</label>
                                 <input type="text"
-                                    class="form-control"
+                                    required class="form-control"
                                     id="name"
                                     placeholder="Enter name"
                                     name="name">
@@ -29,7 +29,7 @@
                             <div class="form-group">
                                 <label for="email">Email:</label>
                                 <input type="email"
-                                    class="form-control"
+                                    required class="form-control"
                                     id="email"
                                     placeholder="Enter email"
                                     name="email">
@@ -61,7 +61,7 @@
                             <div class="form-group">
                                 <label for="designation">Designation:</label>
                                 <input type="text"
-                                    class="form-control"
+                                    required class="form-control"
                                     id="designation"
                                     placeholder="Enter designation"
                                     name="designation">

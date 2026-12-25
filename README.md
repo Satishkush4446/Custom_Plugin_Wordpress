@@ -12,11 +12,13 @@ custom-plugin/
 │   └── list-employee.php    # Employee listing table layout (DataTables)
 ├── css/
 │   ├── bootstrap.min.css
-│   └── datatables.min.css
+│   ├── datatables.min.css
+│   └── custom.css
 ├── js/
 │   ├── jquery.min.js
 │   ├── bootstrap.min.js
 │   ├── datatables.min.js
+│   ├── jquery.validate.min.js
 │   └── custom.js
 └── images/
     └── palaceholder.jpg
@@ -74,18 +76,24 @@ custom-plugin/
 ### 9. `89dffa3` — Add hints for all commits in README *(2026-12-24)*
 - Added practical **Hint** notes to every previous commit entry in `README.md`.
 
-### 10. `(#14) WordPress CRUD Plugin Development  | Add CSS / JS by Action Hook` *(2026-12-25)*
+### 10. `1582d7b` — (#14) WordPress CRUD Plugin Development  | Add CSS / JS by Action Hook *(2026-12-25)*
 - Registered `ems_add_plugin_assets()` on the `admin_enqueue_scripts` action hook in `custom-plugin.php`.
 - Enqueued plugin styles (`ems-bootstrap-css`, `ems-datatables-css`) with `wp_enqueue_style()` and scripts (`ems-bootstrap-js`, `ems-datatable-js`, `ems-custom-js`) with `wp_enqueue_script()` using `array("jquery")` as a dependency.
 - Created `js/custom.js` to initialize `new DataTable("#tbl-employee")`.
 - Removed duplicate `<!DOCTYPE html>`, `<head>`, `<body>`, `<link>`, and `<script>` tags from `pages/add-employee.php` and `pages/list-employee.php` so they render cleanly inside WordPress Admin.
 - **Hint**: WordPress loads jQuery in `noConflict` mode under `jQuery` (capital `Q`), so use `jQuery(function () { ... })` instead of `jquery(...)` in `js/custom.js`. Also, consider checking `$hook_suffix` inside `ems_add_plugin_assets($hook_suffix)` so Bootstrap/DataTables only load on your plugin's admin pages and don't affect other WordPress admin screens.
 
+### 11. `(#15) WordPress CRUD Plugin Development | Add Validation Using jQuery` *(2026-12-25)*
+- Added `css/custom.css` and `js/jquery.validate.min.js` and enqueued both (`ems-custom-css`, `ems-validate-js`) in `ems_add_plugin_assets()` in `custom-plugin.php`.
+- Fixed `jquery(...)` to `jQuery(...)` in `js/custom.js` and initialized `jQuery("#ems-frm-add-employee").validate()` for client-side form validation.
+- Updated `pages/add-employee.php` form (`id=ems-frm-add-employee`, `method="post"`, `action="javascript:void(0)"`) and added `required` attributes to `name`, `email`, and `designation` fields.
+- **Hint**: Client-side jQuery Validation improves UX, but always pair it with server-side validation, sanitization (`sanitize_text_field()`, `sanitize_email()`), and WordPress nonce verification (`wp_nonce_field()` / `check_admin_referer()`) before inserting into the database. Also quote HTML attributes like `id="ems-frm-add-employee"` and restore a real `action` (or empty `action=""`) once you wire up PHP form submission.
+
 ---
 
 ## What's Next
 
-- **Create (Add Employee)**: Update `pages/add-employee.php` form `action`/`method="post"`, add WordPress nonce verification (`wp_nonce_field` / `check_admin_referer`), sanitize inputs, and insert records via `$wpdb->insert()` into `{$wpdb->prefix}ems_form_data`.
+- **Create (Add Employee)**: Update `pages/add-employee.php` form `action` to submit to PHP (with `wp_nonce_field`), validate/sanitize inputs server-side, and insert records via `$wpdb->insert()` into `{$wpdb->prefix}ems_form_data`.
 - **Read (List Employees)**: Query records from `{$wpdb->prefix}ems_form_data` in `pages/list-employee.php` to populate `#tbl-employee` dynamically instead of the static sample row.
 - **Update & Delete (Edit / View / Delete)**: Wire the `Edit`, `Delete`, and `View` action buttons to handle viewing, updating (`$wpdb->update()`), and deleting (`$wpdb->delete()`) employee records.
-- **Fix `js/custom.js` jQuery casing & page scoping**: Change `jquery(...)` to `jQuery(...)` in `js/custom.js` and scope `admin_enqueue_scripts` to EMS admin pages.
+- **Scope admin assets**: Check `$hook_suffix` in `ems_add_plugin_assets($hook_suffix)` so plugin CSS/JS only load on EMS admin pages.
