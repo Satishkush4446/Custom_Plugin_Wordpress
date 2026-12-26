@@ -89,17 +89,24 @@ custom-plugin/
 - Updated `pages/add-employee.php` form (`id=ems-frm-add-employee`, `method="post"`, `action="javascript:void(0)"`) and added `required` attributes to `name`, `email`, and `designation` fields.
 - **Hint**: Client-side jQuery Validation improves UX, but always pair it with server-side validation, sanitization (`sanitize_text_field()`, `sanitize_email()`), and WordPress nonce verification (`wp_nonce_field()` / `check_admin_referer()`) before inserting into the database. Also quote HTML attributes like `id="ems-frm-add-employee"` and restore a real `action` (or empty `action=""`) once you wire up PHP form submission.
 
-### 12. `(#16) WordPress CRUD Plugin Development | What is Global Database Object` *(2026-12-26)*
+### 12. `c027b78` — (#16) WordPress CRUD Plugin Development | What is Global Database Object *(2026-12-26)*
 - Added `$wpdb` (WordPress Global Database Object) reference notes in `README.md` covering `insert_id`, `update()`, `delete()`, `get_results()`, `get_row()`, `get_var()`, and `prepare()`.
 - **Hint**: The WordPress method for fetching multiple rows is `$wpdb->get_results()` (plural, with an `s`). Always use `$wpdb->prepare()` whenever passing user input into SQL queries (`get_results`, `get_row`, `get_var`, `query`) to prevent SQL injection, and use `global $wpdb;` inside functions before calling any `$wpdb` method.
+
+### 13. `(#17) WordPress CRUD Plugin Development | Save Plugin Form Data` *(2026-12-26)*
+- Implemented POST form handling (`$_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_submit'])`) in `pages/add-employee.php`.
+- Sanitized `name`, `email`, `phoneNo`, `gender`, and `designation` with `sanitize_text_field()` and inserted records into `{$wpdb->prefix}ems_form_data` using `$wpdb->insert()`.
+- Checked `$wpdb->insert_id` to display Bootstrap `alert-success` / `alert-danger` status messages above the form.
+- Updated `<form>` `action` to `<?php echo htmlspecialchars($_SERVER['PHP_SELF']); ?>?page=employee-system`, quoted `id="ems-frm-add-employee"`, and added `name="btn_submit"` to the Submit button.
+- **Hint**: Add `wp_nonce_field()` inside the form and `check_admin_referer()` on submit for CSRF protection, use `sanitize_email()` for `$email`, and escape output with `esc_html($message)` / `esc_url(admin_url('admin.php?page=employee-system'))` instead of `$_SERVER['PHP_SELF']`.
 
 ---
 
 ## What's Next
 
-- **Create (Add Employee)**: Update `pages/add-employee.php` form `action` to submit to PHP (with `wp_nonce_field`), validate/sanitize inputs server-side, and insert records via `$wpdb->insert()` into `{$wpdb->prefix}ems_form_data`.
-- **Read (List Employees)**: Query records from `{$wpdb->prefix}ems_form_data` in `pages/list-employee.php` to populate `#tbl-employee` dynamically instead of the static sample row.
+- **Read (List Employees)**: Query records from `{$wpdb->prefix}ems_form_data` in `pages/list-employee.php` using `$wpdb->get_results()` to populate `#tbl-employee` dynamically instead of the static sample row.
 - **Update & Delete (Edit / View / Delete)**: Wire the `Edit`, `Delete`, and `View` action buttons to handle viewing, updating (`$wpdb->update()`), and deleting (`$wpdb->delete()`) employee records.
+- **Security hardening**: Add `wp_nonce_field()` / `check_admin_referer()` to `pages/add-employee.php`, use `sanitize_email()`, and escape output with `esc_html()`.
 - **Scope admin assets**: Check `$hook_suffix` in `ems_add_plugin_assets($hook_suffix)` so plugin CSS/JS only load on EMS admin pages.
 
 
