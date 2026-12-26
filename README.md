@@ -83,11 +83,15 @@ custom-plugin/
 - Removed duplicate `<!DOCTYPE html>`, `<head>`, `<body>`, `<link>`, and `<script>` tags from `pages/add-employee.php` and `pages/list-employee.php` so they render cleanly inside WordPress Admin.
 - **Hint**: WordPress loads jQuery in `noConflict` mode under `jQuery` (capital `Q`), so use `jQuery(function () { ... })` instead of `jquery(...)` in `js/custom.js`. Also, consider checking `$hook_suffix` inside `ems_add_plugin_assets($hook_suffix)` so Bootstrap/DataTables only load on your plugin's admin pages and don't affect other WordPress admin screens.
 
-### 11. `(#15) WordPress CRUD Plugin Development | Add Validation Using jQuery` *(2026-12-25)*
+### 11. `8eb9a6c` — (#15) WordPress CRUD Plugin Development | Add Validation Using jQuery *(2026-12-25)*
 - Added `css/custom.css` and `js/jquery.validate.min.js` and enqueued both (`ems-custom-css`, `ems-validate-js`) in `ems_add_plugin_assets()` in `custom-plugin.php`.
 - Fixed `jquery(...)` to `jQuery(...)` in `js/custom.js` and initialized `jQuery("#ems-frm-add-employee").validate()` for client-side form validation.
 - Updated `pages/add-employee.php` form (`id=ems-frm-add-employee`, `method="post"`, `action="javascript:void(0)"`) and added `required` attributes to `name`, `email`, and `designation` fields.
 - **Hint**: Client-side jQuery Validation improves UX, but always pair it with server-side validation, sanitization (`sanitize_text_field()`, `sanitize_email()`), and WordPress nonce verification (`wp_nonce_field()` / `check_admin_referer()`) before inserting into the database. Also quote HTML attributes like `id="ems-frm-add-employee"` and restore a real `action` (or empty `action=""`) once you wire up PHP form submission.
+
+### 12. `(#16) WordPress CRUD Plugin Development | What is Global Database Object` *(2026-12-26)*
+- Added `$wpdb` (WordPress Global Database Object) reference notes in `README.md` covering `insert_id`, `update()`, `delete()`, `get_results()`, `get_row()`, `get_var()`, and `prepare()`.
+- **Hint**: The WordPress method for fetching multiple rows is `$wpdb->get_results()` (plural, with an `s`). Always use `$wpdb->prepare()` whenever passing user input into SQL queries (`get_results`, `get_row`, `get_var`, `query`) to prevent SQL injection, and use `global $wpdb;` inside functions before calling any `$wpdb` method.
 
 ---
 
@@ -97,3 +101,26 @@ custom-plugin/
 - **Read (List Employees)**: Query records from `{$wpdb->prefix}ems_form_data` in `pages/list-employee.php` to populate `#tbl-employee` dynamically instead of the static sample row.
 - **Update & Delete (Edit / View / Delete)**: Wire the `Edit`, `Delete`, and `View` action buttons to handle viewing, updating (`$wpdb->update()`), and deleting (`$wpdb->delete()`) employee records.
 - **Scope admin assets**: Check `$hook_suffix` in `ems_add_plugin_assets($hook_suffix)` so plugin CSS/JS only load on EMS admin pages.
+
+
+
+
+Notes Extra
+(#16) WordPress CRUD Plugin Development | What is Global Database Object
+
+$wpdb->insert_id
+
+// Update Command
+$wpdb->update("<table name>", array(SET OF DATA), array(SET OF CONDITIONS))
+
+// Delete Command
+$wpdb->delete("<table name>", array(SET OF CONDITIONS))
+
+// Select statements
+$wpdb->get_result() // List all data
+
+$wpdb->get_row() // single row data
+
+$wpdb->get_var() //
+
+$wpdb->prepare();
