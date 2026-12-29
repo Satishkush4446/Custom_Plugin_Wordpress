@@ -93,19 +93,25 @@ custom-plugin/
 - Added `$wpdb` (WordPress Global Database Object) reference notes in `README.md` covering `insert_id`, `update()`, `delete()`, `get_results()`, `get_row()`, `get_var()`, and `prepare()`.
 - **Hint**: The WordPress method for fetching multiple rows is `$wpdb->get_results()` (plural, with an `s`). Always use `$wpdb->prepare()` whenever passing user input into SQL queries (`get_results`, `get_row`, `get_var`, `query`) to prevent SQL injection, and use `global $wpdb;` inside functions before calling any `$wpdb` method.
 
-### 13. `(#17) WordPress CRUD Plugin Development | Save Plugin Form Data` *(2026-12-26)*
+### 13. `95408b4` — (#17) WordPress CRUD Plugin Development | Save Plugin Form Data *(2026-12-26)*
 - Implemented POST form handling (`$_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_submit'])`) in `pages/add-employee.php`.
 - Sanitized `name`, `email`, `phoneNo`, `gender`, and `designation` with `sanitize_text_field()` and inserted records into `{$wpdb->prefix}ems_form_data` using `$wpdb->insert()`.
 - Checked `$wpdb->insert_id` to display Bootstrap `alert-success` / `alert-danger` status messages above the form.
 - Updated `<form>` `action` to `<?php echo htmlspecialchars($_SERVER['PHP_SELF']); ?>?page=employee-system`, quoted `id="ems-frm-add-employee"`, and added `name="btn_submit"` to the Submit button.
 - **Hint**: Add `wp_nonce_field()` inside the form and `check_admin_referer()` on submit for CSRF protection, use `sanitize_email()` for `$email`, and escape output with `esc_html($message)` / `esc_url(admin_url('admin.php?page=employee-system'))` instead of `$_SERVER['PHP_SELF']`.
 
+### 14. `(#18) WordPress CRUD Plugin Development  | Display Data To List Page` *(2026-12-29)*
+- Queried all rows from `{$wpdb->prefix}ems_form_data` in `pages/list-employee.php` using `global $wpdb;` and `$wpdb->get_results(..., ARRAY_A)`.
+- Replaced the static sample row in `#tbl-employee` with a `foreach` loop rendering `id`, `name`, `email`, `ucfirst(gender)`, and `designation`, plus a `"No Employee Found"` fallback when empty.
+- Wired **Edit**, **Delete**, and **View** action links using query parameters (`admin.php?page=employee-system&action=edit|view&empId=...` and `admin.php?page=list-employee&action=delete&empId=...`).
+- **Hint**: Escape all echoed database values with `esc_html()` and IDs with `absint()` to prevent XSS. Also, DataTables works best when `<tbody>` has no `colspan` row (DataTables shows its own empty-table message automatically if `<tbody>` is empty).
+
 ---
 
 ## What's Next
 
-- **Read (List Employees)**: Query records from `{$wpdb->prefix}ems_form_data` in `pages/list-employee.php` using `$wpdb->get_results()` to populate `#tbl-employee` dynamically instead of the static sample row.
-- **Update & Delete (Edit / View / Delete)**: Wire the `Edit`, `Delete`, and `View` action buttons to handle viewing, updating (`$wpdb->update()`), and deleting (`$wpdb->delete()`) employee records.
+- **Edit & View Employee**: Handle `$_GET['action']` (`edit` / `view`) and `$_GET['empId']` in `pages/add-employee.php` using `$wpdb->get_row($wpdb->prepare(...))` to prefill fields (read-only for `view`) and `$wpdb->update()` on save.
+- **Delete Employee**: Handle `action=delete&empId=...` in `pages/list-employee.php` with nonce verification (`wp_nonce_url` / `check_admin_referer`) and `$wpdb->delete()`.
 - **Security hardening**: Add `wp_nonce_field()` / `check_admin_referer()` to `pages/add-employee.php`, use `sanitize_email()`, and escape output with `esc_html()`.
 - **Scope admin assets**: Check `$hook_suffix` in `ems_add_plugin_assets($hook_suffix)` so plugin CSS/JS only load on EMS admin pages.
 
@@ -131,3 +137,21 @@ $wpdb->get_row() // single row data
 $wpdb->get_var() //
 
 $wpdb->prepare();
+
+---
+
+(#18) WordPress CRUD Plugin Development  | Display Data To List Page
+
+```text
+// Add Employee
+http://localhost/yt/wordpress/wp-admin/admin.php?page=employee-system
+
+// Edit Employee
+http://localhost/yt/wordpress/wp-admin/admin.php?page=employee-system&action=edit&empId=1
+
+// View Employee
+http://localhost/yt/wordpress/wp-admin/admin.php?page=employee-system&action=view&empId=1
+
+// Delete Employee
+http://localhost/yt/wordpress/wp-admin/admin.php?page=list-employee&action=delete&empId=1
+```
