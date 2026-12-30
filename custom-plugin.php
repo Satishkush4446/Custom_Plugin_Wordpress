@@ -36,7 +36,7 @@ function cp_add_admin_menu() {
 
     add_menu_page(
         "Employee System",
-        "Employee Management System",
+        "Employee System",
         "manage_options",
         "employee-system",
         "ems_crud_system",

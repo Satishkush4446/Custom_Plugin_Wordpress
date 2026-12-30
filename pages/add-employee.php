@@ -3,7 +3,44 @@
 
 $message = "";
 $status = "";
+$action = "";
+$empId = "";
 
+// Find request for view and edit
+if (isset($_GET['action']) && isset($_GET['empId'])) {
+
+    global $wpdb;
+
+    $empId = $_GET['empId'];
+
+    // Action: Edit
+    if ($_GET['action'] == "edit") {
+        $action = "edit";
+    }
+
+    // Action: View
+    if ($_GET['action'] == "view") {
+        $action = "view";
+    }
+
+    // Get single employee information
+    $employee = $wpdb->get_row(
+        $wpdb->prepare(
+            "SELECT * FROM {$wpdb->prefix}ems_form_data WHERE id = %d",
+            $empId
+        ),
+        ARRAY_A
+    );
+
+    // echo "<pre>";
+    // print_r($employee);
+    // echo "</pre>";
+
+}
+
+
+
+// Save form data
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_submit'])) {
 
     // Form submitted
@@ -48,7 +85,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_submit'])) {
     <div class="row">
         <div class="col-sm-8">
 
-            <h2>Add Employee</h2>
+            <h2><?php
+                        if($action == "view"){
+                            echo "View Employee";
+                        }else{
+                            echo "Add New Employee";
+                        }
+                    ?></h2>
 
             <!-- /* just for knowledge */ -->
             <!-- <img src="<?php echo EMS_PLUGIN_URL ?>/images/palaceholder.jpg" alt="placeholder" width="150px" height="150px" style="border-radius: 50%; object-fit: cover;"> -->
@@ -56,7 +99,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_submit'])) {
             <div class="panel panel-primary">
 
                 <div class="panel-heading">
-                    Add Employee
+                    <?php
+                        if($action == "view"){
+                            echo "View Employee";
+                        }else{
+                            echo "Add New Employee";
+                        }
+                    ?>
                 </div>
 
                 <div class="panel-body">
@@ -83,58 +132,86 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btn_submit'])) {
                     <form action="<?php echo htmlspecialchars($_SERVER['PHP_SELF']); ?>?page=employee-system" method="post" id="ems-frm-add-employee">
 
                         <div class="form-group">
-                            <label for="name">Name:</label>
-                            <input type="text"
-                                required class="form-control"
-                                id="name"
-                                placeholder="Enter name"
-                                name="name">
-                        </div>
+                                <label for="name">Name:</label>
+                                <input 
+                                    type="text" 
+                                    value="<?php if($action == 'view'){echo $employee['name'];}?>" 
+                                    required
+                                    <?php if($action == "view"){ echo "readonly='readonly'";}?>
+                                    class="form-control"
+                                    id="name"
+                                    placeholder="Enter name"
+                                    name="name">
+                            </div>
 
-                        <div class="form-group">
-                            <label for="email">Email:</label>
-                            <input type="email"
-                                required class="form-control"
-                                id="email"
-                                placeholder="Enter email"
-                                name="email">
-                        </div>
+                            <div class="form-group">
+                                <label for="email">Email:</label>
+                                <input 
+                                    type="email"
+                                    value="<?php if($action == 'view'){echo $employee['email'];}?>" 
+                                    required
+                                    <?php if($action == "view"){ echo "readonly='readonly'";}?>
+                                    class="form-control"
+                                    id="email"
+                                    placeholder="Enter email"
+                                    name="email">
+                            </div>
 
-                        <div class="form-group">
-                            <label for="phoneNo">Phone No:</label>
-                            <input type="text"
-                                class="form-control"
-                                id="phoneNo"
-                                placeholder="Enter phone number"
-                                name="phoneNo">
-                        </div>
+                            <div class="form-group">
+                                <label for="phoneNo">Phone No:</label>
+                                <input 
+                                    type="text"
+                                    value="<?php if($action == 'view'){echo $employee['phoneNo'];}?>" 
+                                    <?php if($action == "view"){ echo "readonly='readonly'";}?>
+                                    class="form-control"
+                                    id="phoneNo"
+                                    placeholder="Enter phone number"
+                                    name="phoneNo">
+                            </div>
 
-                        <div class="form-group">
-                            <label for="gender">Gender:</label>
-                            <select name="gender"
-                                id="gender"
-                                class="form-control">
+                            <div class="form-group">
+                                <label for="gender">SelectGender:</label>
+                                <select 
+                                    name="gender"
+                                    id="gender"
+                                    class="form-control"
+                                    <?php if($action == "view"){ echo "disabled='disabled'";}?>>
 
-                                <option value="">Select gender</option>
-                                <option value="male">Male</option>
-                                <option value="female">Female</option>
-                                <option value="other">Other</option>
+                                    <option value="">Select gender</option>
 
-                            </select>
-                        </div>
+                                    <option value="male" <?php if($action == 'view' && $employee['gender'] == 'male'){echo "selected";}?>>Male</option>
 
-                        <div class="form-group">
-                            <label for="designation">Designation:</label>
-                            <input type="text"
-                                required class="form-control"
-                                id="designation"
-                                placeholder="Enter designation"
-                                name="designation">
-                        </div>
+                                    <option value="female" <?php if($action == 'view' && $employee['gender'] == 'female'){echo "selected";}?>>Female</option>
 
-                        <button type="submit" class="btn btn-success" name="btn_submit">
-                            Submit
-                        </button>
+                                    <option value="other" <?php if($action == 'view' && $employee['gender'] == 'other'){echo "selected";}?>>Other</option>
+
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="designation">Designation:</label>
+                                <input 
+                                    type="text"
+                                    value="<?php if($action == 'view'){echo $employee['designation'];}?>" 
+                                    required
+                                    <?php if($action == "view"){ echo "readonly='readonly'";}?>
+                                    class="form-control"
+                                    id="designation"
+                                    placeholder="Enter designation"
+                                    name="designation">
+                            </div>
+
+                            <?php
+                        if($action == "view"){
+                            //
+                        }else{
+                            ?>
+                            <button type="submit" class="btn btn-success" name="btn_submit">Submit</button>
+                            <?php
+                        }
+                    ?>
+
+                        
 
                     </form>
 

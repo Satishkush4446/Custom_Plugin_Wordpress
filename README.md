@@ -100,19 +100,25 @@ custom-plugin/
 - Updated `<form>` `action` to `<?php echo htmlspecialchars($_SERVER['PHP_SELF']); ?>?page=employee-system`, quoted `id="ems-frm-add-employee"`, and added `name="btn_submit"` to the Submit button.
 - **Hint**: Add `wp_nonce_field()` inside the form and `check_admin_referer()` on submit for CSRF protection, use `sanitize_email()` for `$email`, and escape output with `esc_html($message)` / `esc_url(admin_url('admin.php?page=employee-system'))` instead of `$_SERVER['PHP_SELF']`.
 
-### 14. `(#18) WordPress CRUD Plugin Development  | Display Data To List Page` *(2026-12-29)*
+### 14. `aefc071` — (#18) WordPress CRUD Plugin Development  | Display Data To List Page *(2026-12-29)*
 - Queried all rows from `{$wpdb->prefix}ems_form_data` in `pages/list-employee.php` using `global $wpdb;` and `$wpdb->get_results(..., ARRAY_A)`.
 - Replaced the static sample row in `#tbl-employee` with a `foreach` loop rendering `id`, `name`, `email`, `ucfirst(gender)`, and `designation`, plus a `"No Employee Found"` fallback when empty.
 - Wired **Edit**, **Delete**, and **View** action links using query parameters (`admin.php?page=employee-system&action=edit|view&empId=...` and `admin.php?page=list-employee&action=delete&empId=...`).
 - **Hint**: Escape all echoed database values with `esc_html()` and IDs with `absint()` to prevent XSS. Also, DataTables works best when `<tbody>` has no `colspan` row (DataTables shows its own empty-table message automatically if `<tbody>` is empty).
 
+### 15. `(#19) WordPress CRUD Plugin Development | View Single Employee Data` *(2026-12-30)*
+- Shortened the top-level admin menu title in `custom-plugin.php` from `"Employee Management System"` to `"Employee System"`.
+- Added `$_GET['action']` (`view` / `edit`) and `$_GET['empId']` handling in `pages/add-employee.php`, fetching the single employee record with `$wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}ems_form_data WHERE id = %d", $empId), ARRAY_A)`.
+- Updated the page heading, panel heading, form inputs (`readonly='readonly'`), `<select>` (`disabled='disabled'`), and Submit button visibility to support **View Employee** mode.
+- **Hint**: Cast `$empId = absint($_GET['empId'])`, check `if (!empty($employee))` before accessing `$employee['name']` in case an invalid ID is passed, and escape prefilled values with `esc_attr()`.
+
 ---
 
 ## What's Next
 
-- **Edit & View Employee**: Handle `$_GET['action']` (`edit` / `view`) and `$_GET['empId']` in `pages/add-employee.php` using `$wpdb->get_row($wpdb->prepare(...))` to prefill fields (read-only for `view`) and `$wpdb->update()` on save.
+- **Edit Employee**: Prefill `pages/add-employee.php` when `$action == 'edit'` and update the existing record with `$wpdb->update()` on submit.
 - **Delete Employee**: Handle `action=delete&empId=...` in `pages/list-employee.php` with nonce verification (`wp_nonce_url` / `check_admin_referer`) and `$wpdb->delete()`.
-- **Security hardening**: Add `wp_nonce_field()` / `check_admin_referer()` to `pages/add-employee.php`, use `sanitize_email()`, and escape output with `esc_html()`.
+- **Security hardening**: Add `wp_nonce_field()` / `check_admin_referer()` to `pages/add-employee.php`, use `sanitize_email()`, and escape output with `esc_html()` / `esc_attr()`.
 - **Scope admin assets**: Check `$hook_suffix` in `ems_add_plugin_assets($hook_suffix)` so plugin CSS/JS only load on EMS admin pages.
 
 
