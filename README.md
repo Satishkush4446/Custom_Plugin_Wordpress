@@ -253,13 +253,32 @@ custom-plugin/
 
 </details>
 
+### 16. `ccd14d7` — Add collapsible Quick Revision cheat sheets for all commits in README *(2026-12-30)*
+- Added collapsible `<details>` **Quick Revision: Concepts & Functions** tables to all commit entries in `README.md`.
+
+### 17. `(#20) WordPress CRUD Plugin Development | Update Employee Data Function` *(2026-12-30)*
+- Added Edit/Update handling in `pages/add-employee.php` when `$_GET['action']` is set on form submission (`$wpdb->update()` against `{$wpdb->prefix}ems_form_data` matching `array("id" => $empId)`), keeping `$wpdb->insert()` in the `else` branch for new employees.
+- Updated headings (`"Update Employee"`), `<form action="...">` (`admin.php?page=employee-system&action=edit&empId=...` vs `admin.php?page=employee-system`), field prefill conditions (`$action == 'view' || $action == 'edit'`), and button text (`Update` vs `Submit`).
+- **Hint**: Because `$_GET['action']` and `$employee` are read at the top of `pages/add-employee.php` before the `POST` update runs, re-fetch `$employee` after `$wpdb->update()` (or check `$_GET['action'] === 'edit'` specifically, sanitize `$empId = absint($_GET['empId'])`, and verify `$updated !== false`) so the form immediately displays the newly saved values.
+
+<details>
+<summary><strong>Quick Revision: Concepts &amp; Functions (#20)</strong></summary>
+
+| Concept | Function / Syntax | Purpose |
+| :--- | :--- | :--- |
+| Update DB Row | `$wpdb->update( $table, $data_array, $where_array );` | Update existing employee matching `array( 'id' => $empId )` |
+| Branch Add vs Edit | `if ( isset( $_GET['action'] ) ) { ... } else { ... }` | Reuse one form handler for both Update and Insert |
+| Dynamic Form Action | `admin.php?page=employee-system&action=edit&empId=...` | Preserve `action=edit` &amp; `empId` across POST submit |
+| Multi-mode Prefill | `if ( $action == 'view' \|\| $action == 'edit' )` | Populate inputs &amp; `<select>` for both View and Edit |
+
+</details>
+
 ---
 
 ## What's Next
 
-- **Edit Employee**: Prefill `pages/add-employee.php` when `$action == 'edit'` and update the existing record with `$wpdb->update()` on submit.
 - **Delete Employee**: Handle `action=delete&empId=...` in `pages/list-employee.php` with nonce verification (`wp_nonce_url` / `check_admin_referer`) and `$wpdb->delete()`.
-- **Security hardening**: Add `wp_nonce_field()` / `check_admin_referer()` to `pages/add-employee.php`, use `sanitize_email()`, and escape output with `esc_html()` / `esc_attr()`.
+- **Security hardening**: Add `wp_nonce_field()` / `check_admin_referer()` to `pages/add-employee.php`, cast `$empId = absint(...)`, use `sanitize_email()`, and escape output with `esc_html()` / `esc_attr()`.
 - **Scope admin assets**: Check `$hook_suffix` in `ems_add_plugin_assets($hook_suffix)` so plugin CSS/JS only load on EMS admin pages.
 
 
