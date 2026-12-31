@@ -1,14 +1,29 @@
 
 <?php
-global $wpdb;
+        global $wpdb;
+        $message = "";
 
-$employee = $wpdb->get_results(
-    "SELECT * FROM {$wpdb->prefix}ems_form_data"
-,ARRAY_A);
+       
 
-// echo "<pre>";
-// print_r($employee);
-// echo "</pre>";
+        // echo "<pre>";
+        // print_r($employee);
+        // echo "</pre>";
+
+        //Delet Block
+        if($_SERVER['REQUEST_METHOD'] == "POST"){
+            if(isset($_POST['emp_del_id']) && !empty($_POST['emp_del_id'])){
+                $wpdb->delete("{$wpdb->prefix}ems_form_data", array(
+                    "id" => intval($_POST['emp_del_id'])
+                ));
+
+                $message = "Employee deleted Successfully";
+            }
+        }
+
+
+         $employee = $wpdb->get_results(
+            "SELECT * FROM {$wpdb->prefix}ems_form_data"
+        ,ARRAY_A);
 ?>
 
     <div class="container">
@@ -18,6 +33,16 @@ $employee = $wpdb->get_results(
                 <div class="panel panel-primary">
                     <div class="panel-heading">List Employee</div>
                     <div class="panel-body">
+
+                        <?php 
+                            if(!empty($message)){
+                                ?>
+                                    <div class="alert alert-success">
+                                        <?php echo $message; ?>
+                                    </div>
+                                <?php
+                            }
+                        ?>
                         <table class="table" id="tbl-employee">
                             <thead>
                                 <tr>
@@ -42,7 +67,17 @@ $employee = $wpdb->get_results(
                                                 <td><?php echo $emp['designation']; ?></td>
                                                 <td>
                                                     <a href="admin.php?page=employee-system&action=edit&empId=<?php echo $emp['id']; ?>" class="btn btn-warning">Edit</a>
-                                                    <a href="admin.php?page=list-employee&action=delete&empId=<?php echo $emp['id']; ?>" class="btn btn-danger">Delete</a>
+                                                    
+                                                    <form id="frm-delete-employee-<?php echo $emp['id']; ?>" method="post"
+                                                        action="<?php echo $_SERVER['PHP_SELF']?>?page=list-employee">
+
+                                                        <input type="hidden" name="emp_del_id" value="<?php echo $emp['id']; ?>">
+                                                    </form>
+
+                                                    <a href="javascript:void(0)" onclick="if(confirm('Are you sure want to delete')){
+                                                        jQuery('#frm-delete-employee-<?php echo $emp['id']; ?>').submit();
+                                                    }" class="btn btn-danger">Delete</a>
+
                                                     <a href="admin.php?page=employee-system&action=view&empId=<?php echo $emp['id']; ?>" class="btn btn-info">View</a>
                                                 </td>
                                             </tr>

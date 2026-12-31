@@ -256,13 +256,13 @@ custom-plugin/
 ### 16. `ccd14d7` — Add collapsible Quick Revision cheat sheets for all commits in README *(2026-12-30)*
 - Added collapsible `<details>` **Quick Revision: Concepts & Functions** tables to all commit entries in `README.md`.
 
-### 17. `(#20) WordPress CRUD Plugin Development | Update Employee Data Function` *(2026-12-30)*
+### 17. `4719da5` — (#20) WordPress CRUD Plugin Development | Update Employee Data Function *(2026-12-30)*
 - Added Edit/Update handling in `pages/add-employee.php` when `$_GET['action']` is set on form submission (`$wpdb->update()` against `{$wpdb->prefix}ems_form_data` matching `array("id" => $empId)`), keeping `$wpdb->insert()` in the `else` branch for new employees.
 - Updated headings (`"Update Employee"`), `<form action="...">` (`admin.php?page=employee-system&action=edit&empId=...` vs `admin.php?page=employee-system`), field prefill conditions (`$action == 'view' || $action == 'edit'`), and button text (`Update` vs `Submit`).
 - **Hint**: Because `$_GET['action']` and `$employee` are read at the top of `pages/add-employee.php` before the `POST` update runs, re-fetch `$employee` after `$wpdb->update()` (or check `$_GET['action'] === 'edit'` specifically, sanitize `$empId = absint($_GET['empId'])`, and verify `$updated !== false`) so the form immediately displays the newly saved values.
 
 <details>
-<summary><strong>Quick Revision: Concepts &amp; Functions (#20)</strong></summary>
+<summary><strong>Quick Revision: Concepts &amp; Functions (#20 / 4719da5)</strong></summary>
 
 | Concept | Function / Syntax | Purpose |
 | :--- | :--- | :--- |
@@ -273,13 +273,31 @@ custom-plugin/
 
 </details>
 
+### 18. `(#21) WordPress CRUD Plugin Development  | Delete Employee Data Function` *(2026-12-31)*
+- Added POST delete handling in `pages/list-employee.php` before fetching the employee list, calling `$wpdb->delete("{$wpdb->prefix}ems_form_data", array("id" => intval($_POST['emp_del_id'])))` and setting a success `$message`.
+- Added a per-row hidden `<form id="frm-delete-employee-...">` with `emp_del_id` and wired the **Delete** button to `confirm('Are you sure want to delete')` + `jQuery('#frm-delete-employee-...').submit()`.
+- Rendered a Bootstrap `alert-success` banner when `$message` is non-empty.
+- **Hint**: Using `POST` instead of `GET` for delete is a great practice; take it one step further by adding `wp_nonce_field('ems_delete_emp_' . $emp['id'])` inside the delete form and `check_admin_referer('ems_delete_emp_' . intval($_POST['emp_del_id']))` on POST, and use `esc_url(admin_url('admin.php?page=list-employee'))` as the form `action`.
+
+<details>
+<summary><strong>Quick Revision: Concepts &amp; Functions (#21)</strong></summary>
+
+| Concept | Function / Syntax | Purpose |
+| :--- | :--- | :--- |
+| Delete DB Row | `$wpdb->delete( $table, array( 'id' => intval( $_POST['emp_del_id'] ) ) );` | Delete a specific record safely by integer ID |
+| Sanitize Int ID | `intval( $_POST['emp_del_id'] );` | Ensure submitted ID is an integer before querying |
+| Confirm + POST Submit | `if(confirm('...')) { jQuery('#frm-delete-employee-ID').submit(); }` | Ask confirmation and submit hidden POST form instead of GET link |
+| Post-Delete Refresh | Run `$wpdb->delete(...)` *before* `$wpdb->get_results(...)` | Ensure the table immediately reflects the deletion |
+
+</details>
+
 ---
 
 ## What's Next
 
-- **Delete Employee**: Handle `action=delete&empId=...` in `pages/list-employee.php` with nonce verification (`wp_nonce_url` / `check_admin_referer`) and `$wpdb->delete()`.
-- **Security hardening**: Add `wp_nonce_field()` / `check_admin_referer()` to `pages/add-employee.php`, cast `$empId = absint(...)`, use `sanitize_email()`, and escape output with `esc_html()` / `esc_attr()`.
-- **Scope admin assets**: Check `$hook_suffix` in `ems_add_plugin_assets($hook_suffix)` so plugin CSS/JS only load on EMS admin pages.
+- **Security hardening**: Add `wp_nonce_field()` / `check_admin_referer()` to both `pages/add-employee.php` and `pages/list-employee.php`, cast IDs with `absint()`, use `sanitize_email()`, and escape output with `esc_html()` / `esc_attr()` / `esc_url()`.
+- **Scope admin assets**: Check `$hook_suffix` in `ems_add_plugin_assets($hook_suffix)` so Bootstrap/DataTables CSS & JS only load on EMS admin pages.
+- **Polish & UX**: Re-fetch `$employee` after `$wpdb->update()` in `pages/add-employee.php` and remove the `colspan='6'` fallback row in `pages/list-employee.php` so DataTables handles empty states cleanly.
 
 
 
